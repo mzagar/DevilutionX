@@ -666,7 +666,7 @@ void pfile_write_all_heroes(bool writeGameData)
 	Player *const previousMyPlayer = MyPlayer;
 	// Save game data (world) once with seat 0's archive
 	{
-		const uint32_t saveNum = gbLocalCoopSaveSlot[0] != 0 ? gbLocalCoopSaveSlot[0] : 0;
+		const uint32_t saveNum = gbLocalCoopSaveSlotsSet ? gbLocalCoopSaveSlot[0] : 0;
 		gSaveNumber = saveNum;
 		SaveWriter saveWriter = GetSaveWriter(saveNum, /*carryForward=*/writeGameData);
 		pfile_write_hero(saveWriter, writeGameData);
@@ -675,7 +675,7 @@ void pfile_write_all_heroes(bool writeGameData)
 	for (uint8_t seat = 1; seat < seats && seat < Players.size(); ++seat) {
 		if (!Players[seat].plractive)
 			continue;
-		const uint32_t saveNum = gbLocalCoopSaveSlot[seat] != 0 ? gbLocalCoopSaveSlot[seat] : seat;
+		const uint32_t saveNum = gbLocalCoopSaveSlotsSet ? gbLocalCoopSaveSlot[seat] : seat;
 		gSaveNumber = saveNum;
 		MyPlayer = &Players[seat];
 		SaveWriter seatWriter = GetSaveWriter(saveNum);
@@ -906,7 +906,7 @@ bool pfile_save_coop_session_descriptor()
 	std::fprintf(file, "seats=%u\n", static_cast<unsigned>(gbLocalCoopSeats));
 	std::fprintf(file, "split=%d\n", gbLocalCoopSplitScreen ? 1 : 0);
 	for (uint8_t seat = 0; seat < gbLocalCoopSeats; ++seat) {
-		const uint32_t saveNum = gbLocalCoopSaveSlot[seat] != 0 ? gbLocalCoopSaveSlot[seat] : seat;
+		const uint32_t saveNum = gbLocalCoopSaveSlotsSet ? gbLocalCoopSaveSlot[seat] : seat;
 		std::fprintf(file, "save%u=%u\n", static_cast<unsigned>(seat), static_cast<unsigned>(saveNum));
 	}
 	std::fclose(file);
@@ -943,6 +943,7 @@ bool pfile_load_coop_session_descriptor()
 	for (uint8_t i = 0; i < seats; ++i) {
 		gbLocalCoopSaveSlot[i] = saveSlots[i];
 	}
+	gbLocalCoopSaveSlotsSet = true;
 	return true;
 }
 

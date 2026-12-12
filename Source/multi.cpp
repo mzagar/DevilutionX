@@ -84,6 +84,7 @@ bool gbLocalCoopSplitScreen;
 uint8_t gbLocalCoopLobbySeats;
 bool gbLocalCoopResume;
 uint32_t gbLocalCoopSaveSlot[4] = {};
+bool gbLocalCoopSaveSlotsSet;
 bool gbLocalCoopAutomapActive[4] = {};
 Point gbLocalCoopCursor[4] = {};
 int gbLocalCoopPointerSeat = 0;
@@ -669,9 +670,7 @@ bool InitLocalCoop(GameData *gameData, uint8_t seats)
 	// If the lobby set per-seat save slots, use those; otherwise fall back to
 	// sequential slots (the dev/test path via Settings / local_coop.ini).
 	for (uint8_t seat = 0; seat < seats; ++seat) {
-		uint32_t saveNum = gbLocalCoopSaveSlot[seat];
-		if (saveNum == 0)
-			saveNum = seat;
+		const uint32_t saveNum = gbLocalCoopSaveSlotsSet ? gbLocalCoopSaveSlot[seat] : seat;
 		gSaveNumber = saveNum;
 		Log("LocalCoop: loading seat {} from save {}", seat, saveNum);
 		pfile_read_player_from_save(saveNum, Players[seat]);
@@ -685,7 +684,7 @@ bool InitLocalCoop(GameData *gameData, uint8_t seats)
 		gbLocalCoopCursor[seat] = { 320, 240 };
 	// Loading the seats moved gSaveNumber to the last one; autosave and exit must
 	// keep writing the camera owner's character to its own archive.
-	gSaveNumber = gbLocalCoopSaveSlot[MyPlayerId] != 0 ? gbLocalCoopSaveSlot[MyPlayerId] : MyPlayerId;
+	gSaveNumber = gbLocalCoopSaveSlotsSet ? gbLocalCoopSaveSlot[MyPlayerId] : MyPlayerId;
 	Log("Local co-op session with {} seats (screen {}x{}, viewport {})", seats, gnScreenWidth, gnScreenHeight, gnViewportHeight);
 	return true;
 }

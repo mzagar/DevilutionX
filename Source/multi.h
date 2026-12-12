@@ -59,7 +59,10 @@ extern uint8_t gbLocalCoopLobbySeats;
 extern bool gbLocalCoopResume;
 
 // Per-seat hero save slot numbers (set by the lobby, used by InitLocalCoop).
+// Slot 0 is a legal slot, so the array cannot use 0 as "unset"; this flag says
+// whether the lobby (or a saved session descriptor) filled the slots in.
 extern uint32_t gbLocalCoopSaveSlot[4];
+extern bool gbLocalCoopSaveSlotsSet;
 
 // Per-seat UI flags for local co-op.
 // Each seat has its own automap, spell-select, inventory, etc. state

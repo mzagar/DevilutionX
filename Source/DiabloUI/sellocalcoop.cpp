@@ -240,8 +240,8 @@ bool UiLocalCoopLobbyDialog()
 
 			Log("LocalCoop: hero picker for seat {} returned result={} save={}", seat,
 			    static_cast<int>(heroResult), saveNumber);
-			if (heroResult == SELHERO_PREVIOUS || saveNumber == 0) {
-				// User cancelled or didn't select a hero
+			if (heroResult == SELHERO_PREVIOUS) {
+				// User backed out of hero selection
 				return false;
 			}
 
@@ -270,10 +270,12 @@ bool UiLocalCoopLobbyDialog()
 	    gbLocalCoopSaveSlot[0], gbLocalCoopSaveSlot[1], gbLocalCoopSaveSlot[2], gbLocalCoopSaveSlot[3]);
 	gbLocalCoopSeats = static_cast<uint8_t>(seats);
 
-	// Store the per-seat save slots so InitLocalCoop loads the right heroes
+	// Store the per-seat save slots so InitLocalCoop loads the right heroes.
+	// Slot 0 is legal, so mark the array as filled instead of testing for 0.
 	for (int seat = 0; seat < seats; ++seat) {
 		gbLocalCoopSaveSlot[seat] = selcoop_saveNumbers[seat];
 	}
+	gbLocalCoopSaveSlotsSet = true;
 
 	// Clear any stale session descriptor (fresh session)
 	pfile_clear_coop_session_descriptor();
