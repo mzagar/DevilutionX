@@ -14,6 +14,8 @@
 #include "controls/controller.h"
 #include "controls/input_seats.hpp"
 #include "controls/seat_input.h"
+
+#include "multi.h"
 #ifndef USE_SDL1
 #include "controls/devices/game_controller.h"
 #endif
@@ -361,7 +363,10 @@ AxisDirection GetLeftStickOrDpadDirection(bool usePadmapper)
 
 AxisDirection GetLeftStickOrDpadDirectionForSeat(uint8_t seat, bool usePadmapper)
 {
-	if (seat == 0)
+	// Seat 0 only owns the aggregated stick state when it is the only player:
+	// that state is updated by whichever pad last moved, so in local co-op it
+	// makes every seat drive seat 0.
+	if (seat == 0 && gbLocalCoopSeats <= 1)
 		return GetLeftStickOrDpadDirection(usePadmapper);
 
 	float x = SeatInput::Instance().Axis(seat, SeatInput::SeatAxisLeftX);

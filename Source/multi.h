@@ -70,6 +70,27 @@ extern bool gbLocalCoopSaveSlotsSet;
 extern bool gbLocalCoopAutomapActive[4];
 // Per-seat software cursor position inside that seat's 640x480 client canvas.
 extern Point gbLocalCoopCursor[4];
+/**
+ * @brief Cursor and hover state for one seat.
+ *
+ * The UI reads these globals while drawing (info box contents, inventory slot
+ * highlighting). With several seats on one screen they must not leak across
+ * canvases: each seat's input runs with these saved/restored around it, and its
+ * canvas is drawn with its own values installed.
+ */
+struct SeatCursorState {
+	int32_t pcurs;
+	int32_t pcursmonst;
+	int32_t pcursitem;
+	int32_t pcursinvitem;
+	uint16_t pcursstashitem;
+	int16_t pcursstoreitem;
+	Point cursPosition;
+};
+extern SeatCursorState gbLocalCoopSeatCursors[4];
+void SaveSeatCursors(SeatCursorState &out);
+void RestoreSeatCursors(const SeatCursorState &in);
+
 // Seat whose canvas currently contains the physical pointer (-1 = none).
 extern int gbLocalCoopPointerSeat;
 extern bool gbLocalCoopSpellSelect[4];

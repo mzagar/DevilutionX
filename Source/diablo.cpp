@@ -712,6 +712,8 @@ struct SeatUiContext {
 		savedBook_ = SpellbookFlag;
 		savedQuest_ = QuestLogIsOpen;
 		savedSender_ = gbLocalCoopSender;
+		SaveSeatCursors(savedCursors_);
+		RestoreSeatCursors(gbLocalCoopSeatCursors[seat_]);
 
 		MousePosition = gbLocalCoopCursor[seat_];
 		MyPlayer = &Players[seat_];
@@ -734,6 +736,8 @@ struct SeatUiContext {
 		gbLocalCoopCharFlag[seat_] = CharFlag;
 		gbLocalCoopSpellbookFlag[seat_] = SpellbookFlag;
 		gbLocalCoopQuestLogOpen[seat_] = QuestLogIsOpen;
+		SaveSeatCursors(gbLocalCoopSeatCursors[seat_]);
+		RestoreSeatCursors(savedCursors_);
 		gbLocalCoopCursor[seat_] = MousePosition;
 		MousePosition = savedCursor_;
 		MyPlayer = savedMyPlayer_;
@@ -761,6 +765,7 @@ private:
 	bool savedBook_ = false;
 	bool savedQuest_ = false;
 	uint8_t savedSender_ = 0;
+	SeatCursorState savedCursors_ {};
 };
 
 } // namespace

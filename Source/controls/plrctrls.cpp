@@ -1,4 +1,5 @@
 #include "controls/plrctrls.h"
+#include "controls/seat_input.h"
 
 #include <algorithm>
 #include <cmath>
@@ -1852,7 +1853,12 @@ void Movement(Player &player)
 		return;
 
 	if (GetLeftStickOrDPadGameUIHandler() == nullptr) {
-		WalkInDir(player, GetMoveDirection());
+		// In local co-op the aggregate stick state belongs to every pad at once;
+		// seat 0 has to read its own seat axes like the other seats do.
+		const AxisDirection dir = (gbLocalCoopSeats > 1)
+		    ? GetLeftStickOrDpadDirectionForSeat(0, /*usePadmapper=*/false)
+		    : GetMoveDirection();
+		WalkInDir(player, dir);
 	}
 }
 
@@ -2180,6 +2186,14 @@ void ProcessGameAction(const GameAction &action)
 void HandleRightStickMotion()
 {
 	static RightStickAccumulator acc;
+	// In local co-op the aggregate right stick is fed by every pad; seat 0's
+	// cursor must follow seat 0's own stick.
+	const float rightStickX = (gbLocalCoopSeats > 1)
+	    ? SeatInput::Instance().Axis(0, SeatInput::SeatAxisRightX)
+	    : devilution::rightStickX;
+	const float rightStickY = (gbLocalCoopSeats > 1)
+	    ? SeatInput::Instance().Axis(0, SeatInput::SeatAxisRightY)
+	    : devilution::rightStickY;
 	// deadzone is handled in ScaleJoystickAxes() already
 	if (rightStickX == 0 && rightStickY == 0) {
 		acc.Clear();
@@ -2393,6 +2407,12 @@ void plrctrls_after_game_logic()
 		Player *const previousMyPlayer = MyPlayer;
 		MyPlayer = &player;
 
+		// The cursor/hover globals belong to seat 0 while the game logic runs.
+		// Lend them to this seat for its input, then keep this seat's result and
+		// hand seat 0's back so its canvas keeps its own tooltips.
+		SeatCursorState seatZeroCursors;
+		SaveSeatCursors(seatZeroCursors);
+
 		const AxisDirection dir = GetLeftStickOrDpadDirectionForSeat(seat, /*usePadmapper=*/false);
 		PerSeatButtons &prev = prevSeatButtons[seat];
 		const bool nowA = IsControllerButtonPressedOnSeat(seat, ControllerButton_BUTTON_A);
@@ -2410,6 +2430,8 @@ void plrctrls_after_game_logic()
 			prev.rightShoulder = IsControllerButtonPressedOnSeat(seat, ControllerButton_BUTTON_RIGHTSHOULDER);
 			prev.leftTrigger = IsControllerButtonPressedOnSeat(seat, ControllerButton_AXIS_TRIGGERLEFT);
 			prev.rightTrigger = IsControllerButtonPressedOnSeat(seat, ControllerButton_AXIS_TRIGGERRIGHT);
+			SaveSeatCursors(gbLocalCoopSeatCursors[seat]);
+			RestoreSeatCursors(seatZeroCursors);
 			MyPlayer = previousMyPlayer;
 			gbLocalCoopSender = previousSender;
 			continue;
@@ -2480,6 +2502,8 @@ void plrctrls_after_game_logic()
 		}
 		prev.rightTrigger = nowRightTrigger;
 
+		SaveSeatCursors(gbLocalCoopSeatCursors[seat]);
+		RestoreSeatCursors(seatZeroCursors);
 		MyPlayer = previousMyPlayer;
 		gbLocalCoopSender = previousSender;
 	}

@@ -2003,6 +2003,12 @@ void RenderSeatCanvas(int seat)
 	MyPlayer = &player;
 	MyPlayerId = static_cast<uint8_t>(seat);
 	InspectPlayer = &player;
+	// Draw this seat's own cursor/hover state instead of the live (seat 0) one.
+	SeatCursorState savedCursors;
+	if (seat != 0) {
+		SaveSeatCursors(savedCursors);
+		RestoreSeatCursors(gbLocalCoopSeatCursors[seat]);
+	}
 	invflag = (seat == 0) ? savedInv : gbLocalCoopInvFlag[seat];
 	CharFlag = (seat == 0) ? savedChar : gbLocalCoopCharFlag[seat];
 	SpellbookFlag = (seat == 0) ? savedBook : gbLocalCoopSpellbookFlag[seat];
@@ -2062,6 +2068,8 @@ void RenderSeatCanvas(int seat)
 
 	RestorePanelAreas(savedPanels);
 	RestoreViewGeometry(savedView);
+	if (seat != 0)
+		RestoreSeatCursors(savedCursors);
 	MyPlayer = savedMyPlayer;
 	InspectPlayer = savedInspectPlayer;
 	MyPlayerId = savedMyPlayerId;

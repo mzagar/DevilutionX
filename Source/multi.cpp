@@ -4,6 +4,8 @@
  * Implementation of functions for keeping multiplaye games in sync.
  */
 #include "multi.h"
+#include "cursor.h"
+#include "qol/visual_store.h"
 
 #include <charconv>
 #include <cstddef>
@@ -88,6 +90,29 @@ bool gbLocalCoopSaveSlotsSet;
 bool gbLocalCoopAutomapActive[4] = {};
 Point gbLocalCoopCursor[4] = {};
 int gbLocalCoopPointerSeat = 0;
+SeatCursorState gbLocalCoopSeatCursors[4];
+
+void SaveSeatCursors(SeatCursorState &out)
+{
+	out.pcurs = pcurs;
+	out.pcursmonst = pcursmonst;
+	out.pcursitem = pcursitem;
+	out.pcursinvitem = pcursinvitem;
+	out.pcursstashitem = pcursstashitem;
+	out.pcursstoreitem = pcursstoreitem;
+	out.cursPosition = cursPosition;
+}
+
+void RestoreSeatCursors(const SeatCursorState &in)
+{
+	pcurs = in.pcurs;
+	pcursmonst = in.pcursmonst;
+	pcursitem = in.pcursitem;
+	pcursinvitem = in.pcursinvitem;
+	pcursstashitem = in.pcursstashitem;
+	pcursstoreitem = in.pcursstoreitem;
+	cursPosition = in.cursPosition;
+}
 bool gbLocalCoopSpellSelect[4] = {};
 bool gbLocalCoopInvFlag[4] = {};
 bool gbLocalCoopCharFlag[4] = {};
