@@ -3,7 +3,7 @@
 #
 #   tools/wiiu/build-release.sh            # or: make dist
 #
-# Output: <repo>/dist/devilutionx-wiiu-<branch>-<sha>.zip containing
+# Output: <repo>/release/devilutionx-wiiu-<branch>-<sha>.zip containing
 #   wiiu/apps/<appdir>/devilutionx.wuhb   self-contained shareware build
 #   README.txt, FULL-GAME.txt, BUILD-INFO.txt, LICENSE.md
 #
@@ -16,7 +16,7 @@
 #
 # Environment overrides:
 #   WIIU_BUILD_DIR     build directory        (default: <repo>/build-wiiu-release)
-#   WIIU_DIST_DIR      output directory       (default: <repo>/dist)
+#   WIIU_DIST_DIR      output directory       (default: <repo>/release)
 #   WIIU_APP_DIR_NAME  SD directory name      (default: this branch's value)
 #   WIIU_APP_NAME      Aroma menu name        (default: this branch's value)
 #   WIIU_JOBS          parallel build jobs    (default: CPU count)
@@ -26,7 +26,7 @@ set -eu
 
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 BUILD=${WIIU_BUILD_DIR:-$REPO/build-wiiu-release}
-DIST=${WIIU_DIST_DIR:-$REPO/dist}
+DIST=${WIIU_DIST_DIR:-$REPO/release}
 DEVKITPRO=${DEVKITPRO:-/opt/devkitpro}
 
 # Branch-specific defaults (this file differs per branch on purpose).
