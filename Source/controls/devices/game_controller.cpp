@@ -207,8 +207,20 @@ void GameController::Add(int joystickIndex)
 #endif
 	controllers_.push_back(result);
 	// Bind the device to a local player seat before any input is routed.
-	const uint8_t seat = InputSeats::Instance().Assign(static_cast<uint32_t>(result.instance_id_));
+	//
+	// Seat 0 is the console owner's pad. On the Wii U that is always the GamePad,
+	// and pads connect in whatever order they are switched on, so a late-connecting
+	// GamePad would otherwise land on seat 1 and the Pro Controller would own
+	// player 1. Prefer seat 0 for the GamePad and log the result.
+	const char *const controllerName = SDL_GameControllerName(result.sdl_game_controller_);
+	const bool isWiiUGamePad = controllerName != nullptr && std::strstr(controllerName, "Gamepad") != nullptr;
+	const uint8_t seat = isWiiUGamePad
+	    ? InputSeats::Instance().AssignPreferring(static_cast<uint32_t>(result.instance_id_), 0)
+	    : InputSeats::Instance().Assign(static_cast<uint32_t>(result.instance_id_));
 	SeatInput::Instance().Reset(seat);
+	Log("Input seat {} <- '{}' (instance {})", seat,
+	    controllerName != nullptr ? controllerName : "(unnamed)",
+	    static_cast<int>(result.instance_id_));
 
 	if (mapping) {
 		Log("Opened game controller with mapping:\n{}", mapping.get());

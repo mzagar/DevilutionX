@@ -2412,6 +2412,9 @@ void plrctrls_after_game_logic()
 		// hand seat 0's back so its canvas keeps its own tooltips.
 		SeatCursorState seatZeroCursors;
 		SaveSeatCursors(seatZeroCursors);
+		// Same idea for the NPC dialogue window: it belongs to the seat that
+		// started the conversation.
+		const bool seatZeroQText = qtextflag;
 
 		const AxisDirection dir = GetLeftStickOrDpadDirectionForSeat(seat, /*usePadmapper=*/false);
 		PerSeatButtons &prev = prevSeatButtons[seat];
@@ -2432,6 +2435,8 @@ void plrctrls_after_game_logic()
 			prev.rightTrigger = IsControllerButtonPressedOnSeat(seat, ControllerButton_AXIS_TRIGGERRIGHT);
 			SaveSeatCursors(gbLocalCoopSeatCursors[seat]);
 			RestoreSeatCursors(seatZeroCursors);
+			gbLocalCoopQText[seat] = qtextflag;
+			qtextflag = seatZeroQText;
 			MyPlayer = previousMyPlayer;
 			gbLocalCoopSender = previousSender;
 			continue;
@@ -2504,6 +2509,8 @@ void plrctrls_after_game_logic()
 
 		SaveSeatCursors(gbLocalCoopSeatCursors[seat]);
 		RestoreSeatCursors(seatZeroCursors);
+		gbLocalCoopQText[seat] = qtextflag;
+		qtextflag = seatZeroQText;
 		MyPlayer = previousMyPlayer;
 		gbLocalCoopSender = previousSender;
 	}

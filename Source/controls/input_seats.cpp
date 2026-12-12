@@ -27,6 +27,20 @@ uint8_t InputSeats::Assign(uint32_t instanceId)
 	return NoSeat;
 }
 
+uint8_t InputSeats::AssignPreferring(uint32_t instanceId, uint8_t preferredSeat)
+{
+	for (uint8_t seat = 0; seat < MaxSeats; seat++) {
+		if (seats_[seat].used && seats_[seat].instanceId == instanceId)
+			return seat;
+	}
+	if (preferredSeat < MaxSeats && !seats_[preferredSeat].used) {
+		seats_[preferredSeat].instanceId = instanceId;
+		seats_[preferredSeat].used = true;
+		return preferredSeat;
+	}
+	return Assign(instanceId);
+}
+
 void InputSeats::Release(uint32_t instanceId)
 {
 	for (Seat &seat : seats_) {

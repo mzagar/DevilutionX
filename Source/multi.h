@@ -98,6 +98,8 @@ extern bool gbLocalCoopInvFlag[4];
 extern bool gbLocalCoopCharFlag[4];
 extern bool gbLocalCoopSpellbookFlag[4];
 extern bool gbLocalCoopQuestLogOpen[4];
+// Per-seat NPC dialogue window (qtextflag).
+extern bool gbLocalCoopQText[4];
 
 void SwapGameDataLE(GameData &gameData);
 std::string DescribeLeaveReason(leaveinfo_t leaveReason);

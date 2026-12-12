@@ -512,8 +512,12 @@ void SdLogAppend(const char *message)
 	SdLogBytes += static_cast<long>(length) + 1;
 }
 
-void SdLogOutput(void * /*userdata*/, int /*category*/, SDL_LogPriority /*priority*/, const char *message)
+void SdLogOutput(void * /*userdata*/, int category, SDL_LogPriority priority, const char *message)
 {
+	// The audio backend logs every buffer callback; mirroring that to the SD card
+	// steals the time the mixer needs.
+	if (category == SDL_LOG_CATEGORY_AUDIO && priority > SDL_LOG_PRIORITY_WARN)
+		return;
 	SdLogAppend(message);
 }
 

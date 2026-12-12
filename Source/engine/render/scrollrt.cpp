@@ -2019,7 +2019,9 @@ void RenderSeatCanvas(int seat)
 	// single shared UI states. They must not be baked into every seat canvas.
 	if (seat != 0) {
 		SpellSelectFlag = false;
-		qtextflag = false;
+		// The NPC dialogue belongs to the seat that opened it; no longer hide it
+		// from everyone but seat 0 (that made talking with another pad look dead).
+		qtextflag = gbLocalCoopQText[seat];
 		HelpFlag = false;
 		DoomFlag = false;
 	}

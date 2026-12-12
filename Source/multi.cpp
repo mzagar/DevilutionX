@@ -118,6 +118,7 @@ bool gbLocalCoopInvFlag[4] = {};
 bool gbLocalCoopCharFlag[4] = {};
 bool gbLocalCoopSpellbookFlag[4] = {};
 bool gbLocalCoopQuestLogOpen[4] = {};
+bool gbLocalCoopQText[4] = {};
 
 /**
  * Contains the set of supported event types supported by the multiplayer

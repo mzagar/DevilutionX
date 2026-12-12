@@ -27,6 +27,10 @@ public:
 
 	/// Assigns the lowest free seat. Returns NoSeat when all seats are taken.
 	uint8_t Assign(uint32_t instanceId);
+	/// Assigns `preferredSeat` when it is free, otherwise the lowest free seat.
+	/// Used to keep fixed players (the Wii U GamePad) on their seat regardless of
+	/// the order the pads connect in.
+	uint8_t AssignPreferring(uint32_t instanceId, uint8_t preferredSeat);
 	void Release(uint32_t instanceId);
 
 	[[nodiscard]] uint8_t SeatFor(uint32_t instanceId) const;

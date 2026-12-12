@@ -2,7 +2,7 @@
 
 | Command | What it does |
 |---|---|
-| `make dist` (or `tools/wiiu/build-release.sh`) | Fresh-clone friendly: configures, builds, packs the Hellfire mod, produces the WUHB and a ready-to-extract `release/devilutionx-wiiu-<branch>-<sha>.zip`. No Cemu needed. |
+| `make dist` (or `tools/wiiu/build-release.sh`) | Fresh-clone friendly: configures, builds, packs the Hellfire mod, produces the WUHB and a ready-to-extract `dist/devilutionx-wiiu-<branch>-<sha>.zip`. No Cemu needed. |
 | `tools/wiiu/wiiu-run.sh [secs]` | The Cemu dev loop: build → tweq patch → package → launch Cemu → dump the log. |
 | `tools/wiiu/wiiu-run.sh [secs] --no-build` | Re-package and re-run without compiling. |
 | `tools/wiiu/wiiu-run.sh [secs] --no-run` | Build and package, do not launch Cemu. |

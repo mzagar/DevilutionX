@@ -26,7 +26,6 @@ comparer-config.toml
 
 # Extra files in the source distribution (see make_src_dist.py)
 /dist/
-/release/
 
 *.appimage
 *.AppImage
