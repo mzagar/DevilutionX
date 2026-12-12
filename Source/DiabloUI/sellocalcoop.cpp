@@ -22,6 +22,7 @@
 #include "multi.h"
 #include "options.h"
 #include "pfile.h"
+#include "player.h"
 #include "pfile.h"
 #include "utils/language.h"
 #include "utils/log.hpp"
@@ -217,6 +218,11 @@ bool UiLocalCoopLobbyDialog()
 
 	const int seats = selcoop_seats;
 
+	// The hero dialogs build and validate a hero in Players[0]; make sure the
+	// slots exist before any session has allocated them.
+	if (Players.size() < MAX_PLRS)
+		Players.resize(MAX_PLRS);
+
 	// Step 2: pick a hero for each seat. Two seats must never load the same
 	// archive; that would give two players one hero.
 	for (int seat = 0; seat < seats; ++seat) {
@@ -232,6 +238,8 @@ bool UiLocalCoopLobbyDialog()
 			    pfile_ui_set_class_stats, // fnstats
 			    &heroResult, &saveNumber);
 
+			Log("LocalCoop: hero picker for seat {} returned result={} save={}", seat,
+			    static_cast<int>(heroResult), saveNumber);
 			if (heroResult == SELHERO_PREVIOUS || saveNumber == 0) {
 				// User cancelled or didn't select a hero
 				return false;
