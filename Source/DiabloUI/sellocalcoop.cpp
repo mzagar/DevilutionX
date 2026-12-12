@@ -24,6 +24,7 @@
 #include "pfile.h"
 #include "pfile.h"
 #include "utils/language.h"
+#include "utils/log.hpp"
 #include "utils/sdl_geometry.h"
 #include "utils/ui_fwd.h"
 
@@ -82,6 +83,7 @@ void SelcoopEsc()
 
 bool SelcoopSelectSeats()
 {
+	Log("LocalCoop: seat-count dialog opened");
 	selcoop_endMenu = false;
 
 	LoadBackgroundArt("ui_art\\selgame");
@@ -117,12 +119,15 @@ bool SelcoopSelectSeats()
 
 	UiInitList(nullptr, SelcoopSelect, SelcoopEsc, vecSelCoopDialog, true);
 
-	while (!selcoop_endMenu && !UiItemMouseEvents(nullptr, vecSelCoopDialog)) {
+	// UiPollAndRender() dispatches pointer events to the active list itself;
+	// UiItemMouseEvents() must not be called with a null event.
+	while (!selcoop_endMenu) {
 		UiClearScreen();
 		UiPollAndRender();
 	}
 
 	SelcoopFree();
+	Log("LocalCoop: seat-count dialog closed -> seats={}", selcoop_seats);
 	return selcoop_seats >= 2;
 }
 
@@ -130,6 +135,7 @@ bool SelcoopSelectSeats()
 
 MultiPlayerMode UiMultiPlayerModeDialog()
 {
+	Log("LocalCoop: mode dialog opened");
 	selcoop_modeResult = MultiPlayerMode::Cancelled;
 	selcoop_endMenu = false;
 
@@ -171,6 +177,7 @@ MultiPlayerMode UiMultiPlayerModeDialog()
 	}
 
 	SelcoopFree();
+	Log("LocalCoop: mode dialog closed -> {}", static_cast<int>(selcoop_modeResult));
 	return selcoop_modeResult;
 }
 
@@ -217,6 +224,7 @@ bool UiLocalCoopLobbyDialog()
 			_selhero_selections heroResult = SELHERO_NEW_DUNGEON;
 			uint32_t saveNumber = 0;
 
+			Log("LocalCoop: hero picker for seat {}", seat);
 			UiSelHeroMultDialog(
 			    pfile_ui_set_hero_infos,  // fninfo
 			    pfile_ui_save_create,     // fncreate
@@ -240,6 +248,7 @@ bool UiLocalCoopLobbyDialog()
 				continue;
 			}
 
+			Log("LocalCoop: seat {} -> save {}", seat, saveNumber);
 			selcoop_saveNumbers[seat] = saveNumber;
 			break;
 		}
@@ -249,6 +258,8 @@ bool UiLocalCoopLobbyDialog()
 	// option is left alone so a later Single Player start is single player.
 	gbLocalCoopLobbySeats = static_cast<uint8_t>(seats);
 	LoadLocalCoopSettings();
+	Log("LocalCoop: starting session with {} seats, slots {},{},{},{}", seats,
+	    gbLocalCoopSaveSlot[0], gbLocalCoopSaveSlot[1], gbLocalCoopSaveSlot[2], gbLocalCoopSaveSlot[3]);
 	gbLocalCoopSeats = static_cast<uint8_t>(seats);
 
 	// Store the per-seat save slots so InitLocalCoop loads the right heroes

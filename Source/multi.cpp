@@ -673,7 +673,9 @@ bool InitLocalCoop(GameData *gameData, uint8_t seats)
 		if (saveNum == 0)
 			saveNum = seat;
 		gSaveNumber = saveNum;
+		Log("LocalCoop: loading seat {} from save {}", seat, saveNum);
 		pfile_read_player_from_save(saveNum, Players[seat]);
+		Log("LocalCoop: seat {} loaded", seat);
 		Players[seat].plractive = true;
 		ResetPlayerGFX(Players[seat]);
 	}

@@ -56,7 +56,9 @@
 #include <sys/select.h>
 #endif
 
+#include "utils/file_util.h"
 #include "utils/paths.h"
+#include "utils/str_cat.hpp"
 
 namespace {
 
@@ -473,11 +475,73 @@ void ProbeNetworking()
 
 } // namespace
 
+namespace {
+
+/// SD-card copy of the runtime log.
+///
+/// The console has no accessible stdout: without this, a hang on real hardware
+/// leaves no evidence at all. Every SDL log line (which is what Log()/LogError()
+/// use) is appended to <pref>/devilutionx.log.
+///
+/// The file is opened, appended and closed per line on purpose: a hard freeze
+/// must not lose the last lines to an unflushed buffer, and the boot-diagnostics
+/// path already proves fopen/fwrite works here while a long-lived stream does
+/// not survive.
+std::string SdLogPath;
+bool SdLogEnabled = false;
+long SdLogBytes = 0;
+constexpr long SdLogMaxBytes = 4 * 1024 * 1024;
+
+void SdLogAppend(const char *message)
+{
+	if (!SdLogEnabled)
+		return;
+	const size_t length = std::strlen(message);
+	if (SdLogBytes + static_cast<long>(length) > SdLogMaxBytes) {
+		SdLogEnabled = false;
+		return;
+	}
+	FILE *file = std::fopen(SdLogPath.c_str(), "ab");
+	if (file == nullptr) {
+		SdLogEnabled = false;
+		return;
+	}
+	std::fwrite(message, 1, length, file);
+	std::fputc('\n', file);
+	std::fclose(file);
+	SdLogBytes += static_cast<long>(length) + 1;
+}
+
+void SdLogOutput(void * /*userdata*/, int /*category*/, SDL_LogPriority /*priority*/, const char *message)
+{
+	SdLogAppend(message);
+}
+
+/// Called once the writable directory is known.
+void InstallSdLog()
+{
+	if (SdLogEnabled)
+		return;
+	SdLogPath = devilution::StrCat(devilution::paths::PrefPath(), "devilutionx.log");
+	// Start from an empty file for every boot.
+	FILE *file = std::fopen(SdLogPath.c_str(), "wb");
+	if (file == nullptr)
+		return;
+	std::fclose(file);
+	SdLogEnabled = true;
+	SdLogBytes = 0;
+	SDL_LogSetOutputFunction(&SdLogOutput, nullptr);
+	SdLogAppend("--- devilutionx.log opened (wiiu) ---");
+}
+
+} // namespace
+
 void wiiu_init()
 {
 	DiagHeader();
 	LogEnvironment();
 	SetupPaths();
+	InstallSdLog();
 	wiiu_log_paths();
 #ifdef __WIIU__
 #ifndef NONET
