@@ -747,6 +747,13 @@ bool pfile_ui_save_create(_uiheroinfo *heroinfo)
 {
 	PlayerPack pkplr;
 
+	// Heroes can be created before any session has allocated the player slots
+	// (single player hero selection). Building the throwaway hero below writes
+	// to Players[0], so the vector must exist first; without this the console
+	// faulted when the player confirmed the name of a new character.
+	if (Players.size() < MAX_PLRS)
+		Players.resize(MAX_PLRS);
+
 	const uint32_t saveNum = heroinfo->saveNumber;
 	if (saveNum >= MAX_CHARACTERS)
 		return false;
