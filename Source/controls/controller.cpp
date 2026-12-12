@@ -105,6 +105,25 @@ StaticVector<ControllerButtonEvent, 4> ToControllerButtonEvents(const SDL_Event 
 	return events;
 }
 
+std::string SeatDeviceName(uint8_t seat)
+{
+	const std::optional<uint32_t> instanceId = InputSeats::Instance().DeviceFor(seat);
+	if (!instanceId)
+		return {};
+	const SDL_JoystickID joystickId = static_cast<SDL_JoystickID>(*instanceId);
+	if (SDL_GameController *controller = SDL_GameControllerFromInstanceID(joystickId); controller != nullptr) {
+		const char *name = SDL_GameControllerName(controller);
+		if (name != nullptr)
+			return name;
+	}
+	if (SDL_Joystick *joystick = SDL_JoystickFromInstanceID(joystickId); joystick != nullptr) {
+		const char *name = SDL_JoystickName(joystick);
+		if (name != nullptr)
+			return name;
+	}
+	return "controller";
+}
+
 bool IsControllerButtonPressedOnSeat(uint8_t seat, ControllerButton button)
 {
 	return SeatInput::Instance().IsPressed(seat, button);

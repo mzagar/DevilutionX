@@ -7,6 +7,7 @@
 #endif
 
 #include <cstdint>
+#include <string>
 
 #include "controller_buttons.h"
 #include "utils/static_vector.hpp"
@@ -23,6 +24,10 @@ bool IsControllerButtonComboPressed(ControllerButtonCombo combo);
 
 // Seat-scoped variants: both the button and the modifier must belong to the same seat.
 bool IsControllerButtonPressedOnSeat(uint8_t seat, ControllerButton button);
+
+/// Human readable name of the pad bound to a seat, or an empty string when the
+/// seat has no device.
+std::string SeatDeviceName(uint8_t seat);
 bool IsControllerButtonComboPressedOnSeat(uint8_t seat, ControllerButtonCombo combo);
 
 bool HandleControllerAddedOrRemovedEvent(const SDL_Event &event);

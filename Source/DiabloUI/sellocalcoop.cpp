@@ -20,11 +20,13 @@
 #include "engine/assets.hpp"
 #include "engine/point.hpp"
 #include "multi.h"
+#include "controls/controller.h"
 #include "options.h"
 #include "pfile.h"
 #include "player.h"
 #include "pfile.h"
 #include "utils/language.h"
+#include "utils/str_cat.hpp"
 #include "utils/log.hpp"
 #include "utils/sdl_geometry.h"
 #include "utils/ui_fwd.h"
@@ -134,6 +136,116 @@ bool SelcoopSelectSeats()
 
 } // namespace
 
+
+namespace {
+
+char claim_Lines[4][80];
+bool claim_Ready[4];
+bool claim_PrevA[4];
+bool claim_End;
+bool claim_Cancelled;
+
+void ClaimEsc()
+{
+	claim_Cancelled = true;
+	claim_End = true;
+}
+
+void ClaimFree()
+{
+	ArtBackground = std::nullopt;
+	vecSelCoopDialog.clear();
+}
+
+void ClaimRefresh(int seats)
+{
+	for (int seat = 0; seat < 4; seat++) {
+		if (seat >= seats) {
+			claim_Lines[seat][0] = '\0';
+			continue;
+		}
+		const std::string padName = SeatDeviceName(static_cast<uint8_t>(seat));
+		if (padName.empty()) {
+			std::snprintf(claim_Lines[seat], sizeof(claim_Lines[seat]),
+			    _("Player %d: no controller connected").data(), seat + 1);
+		} else if (claim_Ready[seat]) {
+			std::snprintf(claim_Lines[seat], sizeof(claim_Lines[seat]),
+			    _("Player %d: %s - ready").data(), seat + 1, padName.c_str());
+		} else {
+			std::snprintf(claim_Lines[seat], sizeof(claim_Lines[seat]),
+			    _("Player %d: %s - press A").data(), seat + 1, padName.c_str());
+		}
+	}
+}
+
+/// Asks each player to press A on their own controller, then reports success.
+bool SelcoopClaimControllers(int seats)
+{
+	claim_End = false;
+	claim_Cancelled = false;
+	for (int seat = 0; seat < 4; seat++) {
+		claim_Ready[seat] = false;
+		claim_PrevA[seat] = true; // ignore buttons held over from the previous dialog
+	}
+
+	LoadBackgroundArt("ui_art\\selgame");
+	UiAddBackground(&vecSelCoopDialog);
+	UiAddLogo(&vecSelCoopDialog);
+
+	const Point uiPosition = GetUIRectangle().position;
+	SDL_Rect rect = MakeSdlRect(uiPosition.x + 24, uiPosition.y + 120, 590, 35);
+	vecSelCoopDialog.push_back(std::make_unique<UiArtText>(
+	    _("Local Co-op: Controllers").data(), rect,
+	    UiFlags::AlignCenter | UiFlags::FontSize30 | UiFlags::ColorUiSilver, 3));
+
+	rect = MakeSdlRect(uiPosition.x + 24, uiPosition.y + 160, 590, 21);
+	vecSelCoopDialog.push_back(std::make_unique<UiArtText>(
+	    _("Each player presses A on their own controller.").data(), rect,
+	    UiFlags::AlignCenter | UiFlags::FontSize12 | UiFlags::ColorUiSilverDark));
+
+	for (int seat = 0; seat < seats; seat++) {
+		rect = MakeSdlRect(uiPosition.x + 24, uiPosition.y + 200 + seat * 30, 590, 26);
+		vecSelCoopDialog.push_back(std::make_unique<UiArtText>(
+		    claim_Lines[seat], rect, UiFlags::AlignCenter | UiFlags::FontSize24 | UiFlags::ColorUiGold));
+	}
+
+	rect = MakeSdlRect(uiPosition.x + 489, uiPosition.y + 429, 144, 35);
+	vecSelCoopDialog.push_back(std::make_unique<UiArtTextButton>(
+	    _("Cancel"), &ClaimEsc, rect,
+	    UiFlags::AlignCenter | UiFlags::FontSize30 | UiFlags::ColorUiGold));
+
+	UiInitList(nullptr, nullptr, ClaimEsc, vecSelCoopDialog, true);
+
+	while (!claim_End) {
+		for (int seat = 0; seat < seats; seat++) {
+			if (SeatDeviceName(static_cast<uint8_t>(seat)).empty()) {
+				claim_Ready[seat] = false;
+				continue;
+			}
+			const bool nowA = IsControllerButtonPressedOnSeat(static_cast<uint8_t>(seat), ControllerButton_BUTTON_A);
+			if (nowA && !claim_PrevA[seat])
+				claim_Ready[seat] = true;
+			claim_PrevA[seat] = nowA;
+		}
+		bool allReady = true;
+		for (int seat = 0; seat < seats; seat++) {
+			if (!claim_Ready[seat])
+				allReady = false;
+		}
+		ClaimRefresh(seats);
+		UiClearScreen();
+		UiPollAndRender();
+		if (allReady)
+			claim_End = true;
+	}
+
+	const bool ok = !claim_Cancelled;
+	ClaimFree();
+	return ok;
+}
+
+} // namespace
+
 MultiPlayerMode UiMultiPlayerModeDialog()
 {
 	Log("LocalCoop: mode dialog opened");
@@ -223,7 +335,11 @@ bool UiLocalCoopLobbyDialog()
 	if (Players.size() < MAX_PLRS)
 		Players.resize(MAX_PLRS);
 
-	// Step 2: pick a hero for each seat. Two seats must never load the same
+	// Step 2: every player claims their own controller, so it is visible who is who.
+	if (!SelcoopClaimControllers(seats))
+		return false;
+
+	// Step 3: pick a hero for each seat. Two seats must never load the same
 	// archive; that would give two players one hero.
 	for (int seat = 0; seat < seats; ++seat) {
 		while (true) {
@@ -231,6 +347,11 @@ bool UiLocalCoopLobbyDialog()
 			uint32_t saveNumber = 0;
 
 			Log("LocalCoop: hero picker for seat {}", seat);
+			{
+				const std::string prompt = StrCat(
+				    _("Player "), seat + 1, _(": choose your hero with your controller."));
+				UiSelOkDialog(_("Local Co-op").data(), prompt.c_str(), false);
+			}
 			UiSelHeroMultDialog(
 			    pfile_ui_set_hero_infos,  // fninfo
 			    pfile_ui_save_create,     // fncreate
